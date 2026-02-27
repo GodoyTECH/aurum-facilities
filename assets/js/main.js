@@ -1,22 +1,79 @@
 /* ============================================
-   AURUM FACILITIES - Main JavaScript
+   AURUM FACILITIES - Main JavaScript (REFACTORED)
    ============================================ */
 
 // Configurações
 const CONFIG = {
-  whatsapp: '55SEUNUMERO', //Placeholder
-  email: 'contato@aurumfacilities.com.br' //Placeholder
+  whatsapp: '55SEUNUMERO',
+  email: 'contato@aurumfacilities.com.br'
 };
 
-// Menu Mobile
+// Slider Automático
+class PremiumSlider {
+  constructor(element, options = {}) {
+    this.element = element;
+    this.track = element.querySelector('.slider-track');
+    this.slides = element.querySelectorAll('.slider-slide');
+    this.dots = element.querySelectorAll('.slider-dot');
+    this.current = 0;
+    this.interval = null;
+    this.options = {
+      autoplay: options.autoplay !== false,
+      interval: options.interval || 5000,
+      ...options
+    };
+    
+    this.init();
+  }
+  
+  init() {
+    // Dot clicks
+    this.dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => this.goTo(index));
+    });
+    
+    // Start autoplay
+    if (this.options.autoplay) {
+      this.play();
+    }
+  }
+  
+  goTo(index) {
+    this.current = index;
+    this.track.style.transform = `translateX(-${index * 100}%)`;
+    
+    this.dots.forEach((dot, i) => {
+      dot.classList.toggle('active', i === index);
+    });
+  }
+  
+  next() {
+    const next = (this.current + 1) % this.slides.length;
+    this.goTo(next);
+  }
+  
+  play() {
+    this.stop();
+    this.interval = setInterval(() => this.next(), this.options.interval);
+  }
+  
+  stop() {
+    if (this.interval) {
+      clearInterval(this.interval);
+      this.interval = null;
+    }
+  }
+}
+
+// Inicialização
 document.addEventListener('DOMContentLoaded', () => {
+  // Menu Mobile
   const menuToggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.nav');
   
   if (menuToggle && nav) {
     menuToggle.addEventListener('click', () => {
       nav.classList.toggle('active');
-      menuToggle.querySelector('i')?.classList.toggle('fa-times');
     });
 
     document.querySelectorAll('.nav-link').forEach(link => {
@@ -87,6 +144,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Inicializar Slider
+  const slider = document.querySelector('.slider');
+  if (slider) {
+    new PremiumSlider(slider, {
+      autoplay: true,
+      interval: 5000
+    });
+  }
+
   // Validação de Formulário
   const contactForm = document.getElementById('contact-form');
   
@@ -94,13 +160,15 @@ document.addEventListener('DOMContentLoaded', () => {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       
-      const nome = document.getElementById('nome').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const telefone = document.getElementById('telefone').value.trim();
-      const servico = document.getElementById('servico').value;
-      const mensagem = document.getElementById('mensagem').value.trim();
+      const nome = document.getElementById('nome')?.value.trim();
+      const email = document.getElementById('email')?.value.trim();
+      const telefone = document.getElementById('telefone')?.value.trim();
+      const servico = document.getElementById('servico')?.value;
+      const mensagem = document.getElementById('mensagem')?.value.trim();
       
-      if (!nome || !email || !telefone || !servico || !mensagem) {
+      // Verificar campos obrigatórios
+      const required = [nome, email, telefone, servico, mensagem];
+      if (required.some(f => !f)) {
         alert('Por favor, preencha todos os campos obrigatórios!');
         return;
       }
@@ -118,7 +186,8 @@ Mensagem: ${mensagem}`;
         const encodedMsg = encodeURIComponent(msg);
         whatsappBtn.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodedMsg}`;
         whatsappBtn.style.display = 'inline-flex';
-        document.getElementById('form-submit').style.display = 'none';
+        const submitBtn = document.getElementById('form-submit');
+        if (submitBtn) submitBtn.style.display = 'none';
         alert('Formulário validado! Clique no botão do WhatsApp para enviar.');
       }
     });
@@ -128,7 +197,7 @@ Mensagem: ${mensagem}`;
   const scrollBtn = document.createElement('button');
   scrollBtn.innerHTML = '↑';
   scrollBtn.className = 'whatsapp-float';
-  scrollBtn.style.background = 'var(--primary)';
+  scrollBtn.style.background = '#C8A24A';
   scrollBtn.style.bottom = '100px';
   scrollBtn.title = 'Voltar ao topo';
   scrollBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
